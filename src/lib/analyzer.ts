@@ -26,6 +26,7 @@ Output JSON Schema expectations:
 - skillMetrics: Array of objects with 'skill', 'coverage' (number 0-100), and 'status' (e.g., Comprehensive, Needs Depth).
 - flaggedQuestions: Only critical items needing replacement.
 - alignmentReview: Deep dive into JD/TOC vs Assessment coverage.
+- scores: Individual scoring components (quality, coverage, etc.) MUST be provided on a scale of 0 to 10 (where 10 is highest).
 `;
 
 export async function analyzeAssessment(

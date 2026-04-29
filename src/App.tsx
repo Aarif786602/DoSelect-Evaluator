@@ -26,7 +26,8 @@ import {
   generateInternalReport, 
   generateClientReport, 
   getInternalReportPreviewData, 
-  getClientReportPreviewData 
+  getClientReportPreviewData,
+  calculateOverallScore
 } from "./lib/pdfGenerator";
 
 export default function App() {
@@ -154,6 +155,17 @@ export default function App() {
       }
 
       const result = await analyzeAssessment(testName, questions, context, experienceRange, contextImage || undefined);
+      
+      // Normalize scores to 0-10 if they appear to be on a 0-100 scale
+      if (result.scores) {
+        Object.keys(result.scores).forEach((key) => {
+          const k = key as keyof typeof result.scores;
+          if (typeof result.scores[k] === 'number' && result.scores[k] > 10) {
+            result.scores[k] = result.scores[k] / 10;
+          }
+        });
+      }
+      
       setAnalysis(result);
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred during analysis.");
@@ -393,12 +405,7 @@ export default function App() {
                   <div className="text-right">
                     <span className="block text-[8px] font-bold uppercase opacity-40 leading-none mb-1 text-right">Composite Score</span>
                     <span className="text-3xl font-bold text-client-accent leading-none">
-                      {((analysis.scores.quality * 0.25) + 
-                       (analysis.scores.competencyCoverage * 0.25) + 
-                       (analysis.scores.readiness * 0.20) + 
-                       (analysis.scores.differentiation * 0.10) + 
-                       (analysis.scores.diversification * 0.10) + 
-                       (analysis.scores.sectionBalance * 0.10)).toFixed(1)}
+                      {calculateOverallScore(analysis.scores).toFixed(1)}
                       <span className="text-xs font-normal opacity-30 italic">/10</span>
                     </span>
                   </div>
@@ -446,7 +453,7 @@ export default function App() {
                       <div className="bg-bg p-2 rounded">
                         <span className="block text-[8px] text-text-muted uppercase font-bold">Score</span>
                         <span className="block text-[12px] font-bold text-client-accent">
-                          {(analysis.scores.quality / 10 * 10).toFixed(1)}/10
+                          {analysis.scores.quality.toFixed(1)}/10
                         </span>
                       </div>
                     </div>

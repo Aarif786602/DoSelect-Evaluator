@@ -12,7 +12,7 @@ const COLORS: Record<string, [number, number, number]> = {
   warning: [243, 156, 18]
 };
 
-function calculateOverallScore(scores: AssessmentAnalysis['scores']): number {
+export function calculateOverallScore(scores: AssessmentAnalysis['scores']): number {
   const weights = {
     quality: 0.25,
     competencyCoverage: 0.25,
